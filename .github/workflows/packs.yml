@@ -1,0 +1,39 @@
+# Builds the offline packs of every NeoKit app and publishes them to the
+# "packs" release, where NeoKit Hub downloads them from (see packsManifest in
+# src-tauri/apps.json). Runs nightly so installed apps pick up new versions,
+# and on demand from the Actions tab.
+name: Offline packs
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Download the current pack list (keeps versions of apps that fail to build)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p packs-dist
+          gh release download packs --pattern manifest.json --dir packs-dist || true
+      - name: Build packs
+        run: >
+          node scripts/build-packs.mjs
+          --base-url "https://github.com/${{ github.repository }}/releases/download/packs"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view packs >/dev/null 2>&1 || gh release create packs --title "Offline app packs" --notes "Offline copies of the NeoKit apps, installed by NeoKit Hub."
+          gh release upload packs packs-dist/*.zip packs-dist/manifest.json --clobber

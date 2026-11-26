@@ -1,0 +1,36 @@
+[package]
+name = "neokit-hub"
+version = "0.1.0"
+description = "NeoKit Hub: launcher for the NeoKit creative suite"
+authors = ["NeoKit contributors"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "neokit_hub_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri-plugin-window-state = "2.5.0"
+zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
+sha2 = "0.11.2"
+futures-util = "0.3.34"
+percent-encoding = "2.3.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "stream", "http2", "system-proxy"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+[target.'cfg(any(target_os = "windows", target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2.5.5"

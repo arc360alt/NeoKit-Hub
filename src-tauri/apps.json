@@ -1,0 +1,107 @@
+{
+  "$comment": "NeoKit app registry. Every NeoKit app the hub can launch is described here. Add an entry (and a logo in public/logos/products/) to add a new app; the hub UI, menus and desktop shell all read from this file.",
+  "packsManifest": "https://github.com/arc360alt/NeoKit-Hub/releases/download/packs/manifest.json",
+  "apps": [
+    {
+      "id": "neocut",
+      "name": "NeoCut",
+      "kind": "Video editor",
+      "tagline": "The privacy-first video editor that feels simple to use.",
+      "description": "Multi-track timeline, keyframes, effects, transitions and on-device captions. Your footage never leaves your Mac.",
+      "logo": "/logos/products/neocut.svg",
+      "badge": "blue",
+      "repo": "https://github.com/arc360alt/NeoCut",
+      "origin": "https://cut.neokit.org",
+      "startPath": "/projects",
+      "homePaths": [
+        "/"
+      ],
+      "webOnlyPaths": [
+        "/blog",
+        "/changelog",
+        "/roadmap",
+        "/contributors",
+        "/sponsors",
+        "/brand",
+        "/privacy",
+        "/terms"
+      ],
+      "hideSelectors": [],
+      "background": "#0d0d0d",
+      "window": {
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1100,
+        "minHeight": 680
+      },
+      "offlineFallbacks": [
+        {
+          "prefix": "/editor/",
+          "placeholder": "_"
+        }
+      ]
+    },
+    {
+      "id": "neoimage",
+      "name": "NeoImage",
+      "kind": "Photo editor",
+      "tagline": "Canva's ease of use with Photoshop-style layers.",
+      "description": "Edit photos and design graphics with layers, filters, text, vector tools and on-device AI background removal.",
+      "logo": "/logos/products/neoimage.svg",
+      "badge": "blue",
+      "repo": "https://github.com/arc360alt/NeoImage",
+      "origin": "https://image.neokit.org",
+      "startPath": "/projects",
+      "homePaths": [
+        "/"
+      ],
+      "webOnlyPaths": [
+        "/blog",
+        "/changelog",
+        "/roadmap",
+        "/contributors",
+        "/sponsors",
+        "/brand",
+        "/privacy",
+        "/terms"
+      ],
+      "hideSelectors": [],
+      "background": "#0d0d0d",
+      "window": {
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1100,
+        "minHeight": 680
+      },
+      "offlineFallbacks": [
+        {
+          "prefix": "/editor/",
+          "placeholder": "_"
+        }
+      ]
+    },
+    {
+      "id": "scatter",
+      "name": "Scatter",
+      "kind": "Organisation",
+      "tagline": "A freeform corkboard for everything you're juggling.",
+      "description": "Scatter notes, todo lists and kanban boards on one canvas, with a local AI assistant that helps you plan.",
+      "logo": "/logos/products/scatter.svg",
+      "badge": "amber",
+      "repo": "https://github.com/arc360alt/scatter",
+      "origin": "https://scatter.neokit.org",
+      "startPath": "/",
+      "homePaths": [],
+      "webOnlyPaths": [],
+      "hideSelectors": [],
+      "background": "#0d0d0d",
+      "window": {
+        "width": 1360,
+        "height": 860,
+        "minWidth": 900,
+        "minHeight": 600
+      },
+      "offlineFallbacks": []
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-check-packs"
+description = "Enables the check_packs command without any pre-configured scope."
+commands.allow = ["check_packs"]
+
+[[permission]]
+identifier = "deny-check-packs"
+description = "Denies the check_packs command without any pre-configured scope."
+commands.deny = ["check_packs"]

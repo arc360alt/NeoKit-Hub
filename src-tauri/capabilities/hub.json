@@ -1,0 +1,21 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "hub",
+  "description": "The NeoKit Hub window.",
+  "windows": ["hub"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-hide",
+    "allow-list-apps",
+    "allow-open-app",
+    "allow-open-in-browser",
+    "allow-open-external",
+    "allow-get-settings",
+    "allow-set-settings",
+    "allow-pack-status",
+    "allow-check-packs",
+    "allow-install-pack",
+    "allow-uninstall-pack"
+  ]
+}

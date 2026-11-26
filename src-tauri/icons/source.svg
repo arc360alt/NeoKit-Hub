@@ -1,0 +1,22 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#232323"/>
+      <stop offset="1" stop-color="#070707"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(512 300) rotate(90) scale(520 520)">
+      <stop offset="0" stop-color="#1fa3f0" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#1fa3f0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#glow)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="183.5" stroke="#ffffff" stroke-opacity="0.08" stroke-width="3"/>
+  <g transform="translate(272 272) scale(15)">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M9.37305 0H22.627L32 9.37305V22.627L22.627 32H9.37305L0 22.627V9.37305L9.37305 0ZM8 8V24H24V8H8Z" fill="white"/>
+    <rect x="10" y="10" width="5" height="5" rx="0.5" fill="white"/>
+    <rect x="17" y="10" width="5" height="5" rx="0.5" fill="white"/>
+    <rect x="10" y="17" width="5" height="5" rx="0.5" fill="white"/>
+    <rect x="17" y="17" width="5" height="5" rx="0.5" fill="white"/>
+  </g>
+</svg>

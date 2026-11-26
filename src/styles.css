@@ -1,0 +1,142 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens, taken from the NeoKit website so the hub matches the apps. */
+:root {
+	--background: hsl(0, 0%, 100%);
+	--foreground: hsl(0 0% 11%);
+	--card: hsl(0, 0%, 100%);
+	--primary: hsl(200, 90%, 52%);
+	--primary-foreground: hsl(0, 0%, 100%);
+	--secondary: hsl(204, 100%, 97%);
+	--secondary-border: hsl(204, 100%, 94%);
+	--secondary-foreground: hsl(200, 98%, 39%);
+	--muted: hsl(0 0% 85.1%);
+	--muted-foreground: hsl(0 0% 46%);
+	--accent: hsl(0, 0%, 96%);
+	--accent-foreground: hsl(0 0% 2%);
+	--destructive: hsl(0, 83%, 50%);
+	--constructive: hsl(141, 71%, 40%);
+	--caution: hsl(38, 92%, 45%);
+	--border: hsl(0 0% 91%);
+	--input: hsl(0, 0%, 100%);
+	--ring: hsl(0, 0%, 55%);
+	--sidebar: hsl(0 0% 97%);
+	--tile: hsl(0 0% 11%);
+}
+
+.dark {
+	--background: hsl(0, 0%, 5%);
+	--foreground: hsl(0 0% 87%);
+	--card: hsl(0, 0%, 7%);
+	--secondary: hsl(204, 100%, 12%);
+	--secondary-border: hsl(204, 100%, 15%);
+	--secondary-foreground: hsl(200, 98%, 61%);
+	--muted: hsl(0 0% 20%);
+	--muted-foreground: hsl(0 0% 55%);
+	--accent: hsl(0, 0%, 14%);
+	--accent-foreground: hsl(0 0% 95%);
+	--constructive: hsl(141, 71%, 48%);
+	--caution: hsl(38, 92%, 60%);
+	--border: hsl(0 0% 16%);
+	--input: hsl(0 0% 9%);
+	--ring: hsl(0, 0%, 50%);
+	--sidebar: hsl(0 0% 7%);
+	--tile: hsl(0 0% 14%);
+}
+
+@theme inline {
+	--font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+	--text-xs: 0.72rem;
+	--text-sm: 0.79rem;
+	--text-base: 0.92rem;
+
+	--radius-lg: 0.82rem;
+	--radius-md: 0.65rem;
+	--radius-sm: 0.35rem;
+
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-border: var(--secondary-border);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-constructive: var(--constructive);
+	--color-caution: var(--caution);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-sidebar: var(--sidebar);
+	--color-tile: var(--tile);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	html,
+	body,
+	#root {
+		height: 100%;
+	}
+	body {
+		@apply bg-background text-foreground font-sans antialiased;
+		overscroll-behavior: none;
+		-webkit-user-select: none;
+		user-select: none;
+		cursor: default;
+	}
+	input,
+	textarea {
+		-webkit-user-select: text;
+		user-select: text;
+	}
+	::selection {
+		@apply bg-primary/35;
+	}
+}
+
+@utility scrollbar-thin {
+	&::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+	&::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	&::-webkit-scrollbar-thumb {
+		background: var(--border);
+		border-radius: 4px;
+	}
+}
+
+.grid-backdrop {
+	background-image:
+		linear-gradient(to right, var(--border) 1px, transparent 1px),
+		linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+	background-size: 24px 24px;
+}
+
+@keyframes fade-up {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+.animate-fade-up {
+	animation: fade-up 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
