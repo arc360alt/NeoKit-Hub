@@ -1,5 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { fillPlatform } from "./platform";
 
 export type AppInfo = {
 	id: string;
@@ -75,7 +76,10 @@ let browserSettings: Settings = {
 };
 
 export const hub = {
-	listApps: () => (inTauri ? invoke<AppInfo[]>("list_apps") : Promise.resolve(browserApps())),
+	listApps: () =>
+		(inTauri ? invoke<AppInfo[]>("list_apps") : Promise.resolve(browserApps())).then((apps) =>
+			apps.map((a) => ({ ...a, tagline: fillPlatform(a.tagline), description: fillPlatform(a.description) })),
+		),
 	openApp: (id: string, newWindow = false) =>
 		inTauri
 			? invoke<string>("open_app", { id, newWindow })
@@ -105,6 +109,8 @@ export const hub = {
 	uninstallPack: (id: string) => invoke<void>("uninstall_pack", { id }),
 	onPackProgress: (cb: (p: PackProgress) => void): Promise<UnlistenFn> =>
 		inTauri ? listen<PackProgress>("pack-progress", (e) => cb(e.payload)) : Promise.resolve(() => {}),
+	/** Runs a menu action (keyboard shortcuts on Windows/Linux, which have no menu bar). */
+	menuAction: (action: string) => (inTauri ? invoke<void>("menu_action", { action }) : Promise.resolve()),
 	onNavigate: (cb: (page: string) => void): Promise<UnlistenFn> =>
 		inTauri ? listen<string>("navigate", (e) => cb(e.payload)) : Promise.resolve(() => {}),
 };

@@ -5,6 +5,7 @@ import { formatBytes, hub, hostOf, type AppInfo, type Settings } from "../lib/hu
 import { useOffline } from "../lib/offline";
 import { AppLogo } from "../components/app-card";
 import { Button, Segmented, Switch } from "../components/ui";
+import { isMac, shortcut } from "../lib/platform";
 
 export function SettingsPage({
 	apps,
@@ -48,7 +49,11 @@ export function SettingsPage({
 				</Row>
 				<Row
 					label="Hide the hub after opening an app"
-					hint="Bring it back from the Dock or with ⌘0."
+					hint={
+						isMac
+							? `Bring it back from the Dock or with ${shortcut("0")}.`
+							: `Bring it back with ${shortcut("0")} in any app window. Closing the last app quits the hub.`
+					}
 				>
 					<Switch
 						label="Hide the hub after opening an app"

@@ -127,6 +127,13 @@ pub fn shell_bridge(
     }
 }
 
+/// Keyboard shortcuts on Windows/Linux, which have no menu bar: runs the
+/// same action the macOS menu item would, for the window it was pressed in.
+#[tauri::command]
+pub fn menu_action(app: AppHandle, webview: tauri::WebviewWindow, action: String) {
+    crate::menu::run_action(&app, &action, Some(&webview));
+}
+
 fn statuses(state: &HubState) -> Vec<PackStatus> {
     state
         .apps

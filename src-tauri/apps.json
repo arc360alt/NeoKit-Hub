@@ -7,7 +7,7 @@
       "name": "NeoCut",
       "kind": "Video editor",
       "tagline": "The privacy-first video editor that feels simple to use.",
-      "description": "Multi-track timeline, keyframes, effects, transitions and on-device captions. Your footage never leaves your Mac.",
+      "description": "Multi-track timeline, keyframes, effects, transitions and on-device captions. Your footage never leaves your {device}.",
       "logo": "/logos/products/neocut.svg",
       "badge": "blue",
       "repo": "https://github.com/arc360alt/NeoCut",

@@ -6,7 +6,8 @@
 //   - links back to the landing page are hidden
 //   - website-only pages (blog, changelog...) and other sites open in the
 //     system browser instead of replacing the app
-//   - finished downloads show a small "Show in Finder" toast
+//   - finished downloads show a small "Show in Finder" (or Explorer/folder) toast
+//   - on Windows/Linux, the menu shortcuts (Ctrl+1, Ctrl+R...) work without a menu bar
 //
 // The Rust side prepends `window.__NEOKIT_SHELL__ = { ...app config }`.
 (function () {
@@ -188,6 +189,42 @@
 		clearTimeout(toastTimer);
 		toastTimer = setTimeout(() => el.classList.remove("show"), 6000);
 	};
+
+	// 6. Keyboard shortcuts on Windows/Linux, where there is no menu bar to own
+	// them. Same map as src/lib/shortcuts.ts in the hub.
+	if (cfg.shortcuts) {
+		const action = (e) => {
+			if (e.key === "F11") return "fullscreen";
+			if (e.key === "F5") return "reload";
+			if (e.altKey && !e.ctrlKey && !e.shiftKey) {
+				if (e.key === "ArrowLeft") return "back";
+				if (e.key === "ArrowRight") return "forward";
+				return null;
+			}
+			if (!e.ctrlKey || e.altKey || e.metaKey) return null;
+			const m = /^Digit(\d)$/.exec(e.code);
+			const digit = m && m[1];
+			if (digit === "0") return e.shiftKey ? "zoom-reset" : "show-hub";
+			if (digit && !e.shiftKey) return "open-nth:" + digit;
+			if (e.shiftKey) return null;
+			return (
+				{ ",": "settings", r: "reload", "[": "back", "]": "forward", "=": "zoom-in", "+": "zoom-in", "-": "zoom-out" }[
+					e.key.toLowerCase()
+				] || null
+			);
+		};
+		window.addEventListener(
+			"keydown",
+			(e) => {
+				const a = action(e);
+				if (!a) return;
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				invoke("menu_action", { action: a }).catch(() => {});
+			},
+			true,
+		);
+	}
 
 	window.__neokitShell = Object.freeze({ toast, openExternal, app: cfg.id });
 })();

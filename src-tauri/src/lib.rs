@@ -57,9 +57,15 @@ pub fn run() {
             let settings = settings::SettingsStore::load(&handle);
             let packs = packs::PackStore::new(&handle);
             app.manage(HubState::new(registry::load(), settings, packs));
-            let menu = menu::build(&handle)?;
-            app.set_menu(menu)?;
-            app.on_menu_event(menu::handle_event);
+            // The menu bar is a macOS thing. On Windows/Linux it would be drawn
+            // inside every window, so there the same shortcuts are handled by the
+            // pages instead (see `commands::menu_action`).
+            #[cfg(target_os = "macos")]
+            {
+                let menu = menu::build(&handle)?;
+                app.set_menu(menu)?;
+                app.on_menu_event(menu::handle_event);
+            }
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -106,6 +112,7 @@ pub fn run() {
             commands::check_packs,
             commands::install_pack,
             commands::uninstall_pack,
+            commands::menu_action,
         ])
         .build(tauri::generate_context!())
         .expect("error while building NeoKit Hub");

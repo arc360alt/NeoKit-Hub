@@ -37,3 +37,23 @@ jobs:
         run: |
           gh release view packs >/dev/null 2>&1 || gh release create packs --title "Offline app packs" --notes "Offline copies of the NeoKit apps, installed by NeoKit Hub."
           gh release upload packs packs-dist/*.zip packs-dist/manifest.json --clobber
+      - name: Remove old packs (zips over 4 days old that the pack list no longer uses)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Never delete a zip the current manifest points at, however old: an
+          # app that fails to build keeps serving its last good pack.
+          keep=$(jq -r '.packs[].url | split("/") | last' packs-dist/manifest.json)
+          cutoff=$(date -u -d '4 days ago' +%s)
+          release_id=$(gh api "repos/${{ github.repository }}/releases/tags/packs" --jq .id)
+          gh api --paginate "repos/${{ github.repository }}/releases/$release_id/assets?per_page=100" \
+            --jq '.[] | select(.name | endswith(".zip")) | "\(.id) \(.name) \(.created_at)"' |
+          while read -r id name created; do
+            if grep -qxF "$name" <<< "$keep"; then
+              continue
+            fi
+            if [ "$(date -u -d "$created" +%s)" -lt "$cutoff" ]; then
+              echo "Deleting $name (uploaded $created)"
+              gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id"
+            fi
+          done

@@ -33,7 +33,7 @@ pub struct HubState {
     windows: Mutex<HashMap<String, String>>,
     /// Download URL -> where it is being saved (macOS doesn't report the path on finish).
     downloads: Mutex<HashMap<String, PathBuf>>,
-    /// Files this session downloaded; the only paths "Show in Finder" may reveal.
+    /// Files this session downloaded; the only paths "Show in Finder/folder" may reveal.
     downloaded: Mutex<HashSet<PathBuf>>,
     /// Window label -> zoom factor.
     zoom: Mutex<HashMap<String, f64>>,
@@ -185,6 +185,8 @@ fn shell_script(entry: &AppEntry, origin: &str) -> String {
         "webOnlyPaths": entry.web_only_paths,
         "hideSelectors": entry.hide_selectors,
         "revealLabel": reveal_label,
+        // No menu bar outside macOS, so the shell handles the shortcuts.
+        "shortcuts": !cfg!(target_os = "macos"),
     });
     format!("window.__NEOKIT_SHELL__ = {config};\n{SHELL_JS}")
 }
@@ -254,7 +256,8 @@ pub fn open_app(app: &AppHandle, id: &str, new_window: bool) -> Result<String, S
     // Let the injected shell (and only it, in this window) talk to the hub.
     let capability = CapabilityBuilder::new(format!("shell-{label}-{}", source.kind()))
         .window(label.clone())
-        .permission("allow-shell-bridge");
+        .permission("allow-shell-bridge")
+        .permission("allow-menu-action");
     let capability = match &source {
         // Offline pages come from the hub's own URL scheme, which Tauri treats as local.
         Source::Offline(_) => capability.local(true),

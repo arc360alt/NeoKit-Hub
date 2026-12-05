@@ -16,6 +16,7 @@
     "allow-pack-status",
     "allow-check-packs",
     "allow-install-pack",
-    "allow-uninstall-pack"
+    "allow-uninstall-pack",
+    "allow-menu-action"
   ]
 }

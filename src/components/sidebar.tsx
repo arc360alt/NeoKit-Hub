@@ -2,6 +2,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { DashboardSquare01Icon, GithubIcon, InformationCircleIcon, Settings02Icon } from "@hugeicons/core-free-icons";
 import { hub, type AppInfo } from "../lib/hub";
 import { cn } from "../lib/cn";
+import { isMac, shortcut } from "../lib/platform";
 import { AppLogo } from "./app-card";
 
 export type Page = "apps" | "settings" | "about";
@@ -25,8 +26,8 @@ export function Sidebar({
 }) {
 	return (
 		<aside className="bg-sidebar flex w-60 shrink-0 flex-col border-r">
-			{/* Space for the macOS traffic lights; doubles as a drag handle. */}
-			<div data-tauri-drag-region className="h-[52px] shrink-0" />
+			{/* Space for the macOS traffic lights; doubles as a drag handle. Other systems have a real title bar. */}
+			<div data-tauri-drag-region className={cn("shrink-0", isMac ? "h-[52px]" : "h-6")} />
 
 			<div data-tauri-drag-region className="flex items-center gap-2.5 px-5 pb-6">
 				<img
@@ -78,7 +79,7 @@ export function Sidebar({
 							<span className="bg-primary mr-1 size-1.5 rounded-full" aria-label="open" />
 						) : (
 							<kbd className="text-muted-foreground mr-1 hidden font-sans text-xs group-hover:inline">
-								⌘{i + 1}
+								{shortcut(String(i + 1))}
 							</kbd>
 						)}
 					</button>

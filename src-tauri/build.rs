@@ -14,6 +14,7 @@ fn main() {
             "check_packs",
             "install_pack",
             "uninstall_pack",
+            "menu_action",
         ]),
     ))
     .expect("failed to run tauri-build");

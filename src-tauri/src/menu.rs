@@ -16,6 +16,7 @@ use tauri::{
 const OPEN_PREFIX: &str = "open:";
 const NEW_WINDOW_PREFIX: &str = "new-window:";
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn build(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let apps = app.state::<HubState>().apps.clone();
 
@@ -149,8 +150,28 @@ fn focused_app_window(app: &AppHandle) -> Option<tauri::WebviewWindow> {
         .find(|w| w.label() != HUB_LABEL && w.is_focused().unwrap_or(false))
 }
 
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn handle_event(app: &AppHandle, event: MenuEvent) {
-    let id = event.id().as_ref();
+    run_action(app, event.id().as_ref(), None);
+}
+
+/// Runs a menu item's action. `from` is the window a keyboard shortcut was
+/// pressed in; menu clicks act on the focused window.
+pub fn run_action(app: &AppHandle, id: &str, from: Option<&tauri::WebviewWindow>) {
+    if let Some(n) = id
+        .strip_prefix("open-nth:")
+        .and_then(|n| n.parse::<usize>().ok())
+    {
+        let target = app
+            .state::<HubState>()
+            .apps
+            .get(n.wrapping_sub(1))
+            .map(|a| a.id.clone());
+        if let Some(app_id) = target {
+            let _ = launcher::open_app(app, &app_id, false);
+        }
+        return;
+    }
     if let Some(app_id) = id.strip_prefix(OPEN_PREFIX) {
         let _ = launcher::open_app(app, app_id, false);
         return;
@@ -173,9 +194,11 @@ pub fn handle_event(app: &AppHandle, event: MenuEvent) {
         }
         "reload" | "back" | "forward" => {
             // The hub reloads too; handy while developing.
-            let target = focused_app_window(app).or_else(|| {
-                app.get_webview_window(HUB_LABEL)
-                    .filter(|w| w.is_focused().unwrap_or(false))
+            let target = from.cloned().or_else(|| {
+                focused_app_window(app).or_else(|| {
+                    app.get_webview_window(HUB_LABEL)
+                        .filter(|w| w.is_focused().unwrap_or(false))
+                })
             });
             if let Some(w) = target {
                 let _ = match id {
@@ -186,7 +209,11 @@ pub fn handle_event(app: &AppHandle, event: MenuEvent) {
             }
         }
         "zoom-in" | "zoom-out" | "zoom-reset" => {
-            if let Some(w) = focused_app_window(app) {
+            let target = match from {
+                Some(w) => Some(w.clone()).filter(|w| w.label() != HUB_LABEL),
+                None => focused_app_window(app),
+            };
+            if let Some(w) = target {
                 let step = match id {
                     "zoom-in" => Some(0.1),
                     "zoom-out" => Some(-0.1),
@@ -194,6 +221,12 @@ pub fn handle_event(app: &AppHandle, event: MenuEvent) {
                 };
                 let level = app.state::<HubState>().adjust_zoom(w.label(), step);
                 let _ = w.set_zoom(level);
+            }
+        }
+        "fullscreen" => {
+            if let Some(w) = from {
+                let on = w.is_fullscreen().unwrap_or(false);
+                let _ = w.set_fullscreen(!on);
             }
         }
         _ => {}

@@ -6,6 +6,8 @@ import { SettingsPage } from "./pages/settings";
 import { AboutPage } from "./pages/about";
 import { cn } from "./lib/cn";
 import { OfflineProvider } from "./lib/offline";
+import { isMac } from "./lib/platform";
+import { useMenuShortcuts } from "./lib/shortcuts";
 
 const DEFAULT_SETTINGS: Settings = {
 	theme: "system",
@@ -21,6 +23,8 @@ export default function App() {
 	const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
 	const [reach, setReach] = useState<Record<string, Reachability>>({});
 	const [error, setError] = useState<string | null>(null);
+
+	useMenuShortcuts((e) => setError(String(e)));
 
 	const refresh = useCallback(() => hub.listApps().then(setApps).catch((e) => setError(String(e))), []);
 
@@ -74,7 +78,7 @@ export default function App() {
 		<div className="flex h-full">
 			<Sidebar page={page} onPage={setPage} apps={apps} onError={setError} />
 			<main className="relative flex min-w-0 flex-1 flex-col">
-				<div data-tauri-drag-region className="h-[52px] shrink-0" />
+				<div data-tauri-drag-region className={cn("shrink-0", isMac ? "h-[52px]" : "h-6")} />
 				<div className="scrollbar-thin flex-1 overflow-y-auto" key={page}>
 					{page === "apps" && (
 						<AppsPage apps={apps} reach={reach} onRecheck={() => recheck(apps)} onError={setError} />
