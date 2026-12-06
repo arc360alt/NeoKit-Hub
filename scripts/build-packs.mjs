@@ -77,6 +77,10 @@ const APPS = {
 		repo: "https://github.com/arc360alt/NeoCut.git",
 		kind: "next",
 		appDir: "apps/web",
+		// The landing page becomes a redirect to /projects; the editor route
+		// is pre-rendered once and serves every project id.
+		redirectHome: true,
+		editorRoute: true,
 		env: {
 			NODE_ENV: "production",
 			NEXT_PUBLIC_SITE_URL: "https://cut.neokit.org",
@@ -107,6 +111,8 @@ const APPS = {
 		repo: "https://github.com/arc360alt/NeoImage.git",
 		kind: "next",
 		appDir: "apps/web",
+		redirectHome: true,
+		editorRoute: true,
 		env: { NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://image.neokit.org" },
 		patch() {},
 	},
@@ -117,6 +123,18 @@ const APPS = {
 		env: { NODE_ENV: "production" },
 		// Bundle the Google Fonts so the board looks the same offline.
 		patch: (dir) => selfHostGoogleFonts(dir, "index.html", "public"),
+	},
+	neotool: {
+		repo: "https://github.com/arc360alt/NeoTool.git",
+		kind: "next",
+		appDir: "apps/web",
+		// The home page is the tool picker, so it stays; no dynamic routes.
+		redirectHome: false,
+		editorRoute: false,
+		env: { NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://tools.neokit.org" },
+		// The converter's ffmpeg.wasm fallback loads its ~30 MB core from
+		// jsDelivr on first use; ship it in the pack so it works offline.
+		patch: (dir) => bundleFfmpegCore(dir),
 	},
 };
 
@@ -139,7 +157,7 @@ function edit(dir, file, fn) {
 	fs.writeFileSync(p, after);
 }
 
-function patchNextApp(web) {
+function patchNextApp(web, cfg) {
 	edit(web, "next.config.ts", (s) => {
 		const out = s.replace(/output:\s*"standalone"/, 'output: "export"');
 		// Static export can't optimise images at request time.
@@ -153,7 +171,8 @@ function patchNextApp(web) {
 	for (const route of MARKETING_ROUTES) {
 		fs.rmSync(path.join(app, route), { recursive: true, force: true });
 	}
-	fs.writeFileSync(path.join(app, "page.tsx"), REDIRECT_HOME);
+	if (cfg.redirectHome) fs.writeFileSync(path.join(app, "page.tsx"), REDIRECT_HOME);
+	if (!cfg.editorRoute) return;
 
 	const editor = path.join(app, "editor/[project_id]");
 	fs.writeFileSync(path.join(editor, "layout.tsx"), EDITOR_LAYOUT);
@@ -190,6 +209,26 @@ async function selfHostGoogleFonts(dir, htmlFile, publicDir) {
 		.replace(/\s*<link rel="preconnect" href="https:\/\/fonts\.(googleapis|gstatic)\.com"[^>]*>/g, "");
 	fs.writeFileSync(htmlPath, html);
 	console.log(`  bundled ${urls.length} font files`);
+}
+
+/**
+ * Downloads the @ffmpeg/core files the app would fetch from jsDelivr into
+ * public/ffmpeg-core/ and points the app at them.
+ */
+async function bundleFfmpegCore(web) {
+	const file = "src/lib/convert/ffmpeg.ts";
+	const source = fs.readFileSync(path.join(web, file), "utf8");
+	const match = source.match(/const CORE_BASE = "(https:\/\/cdn\.jsdelivr\.net\/npm\/@ffmpeg\/core@[^"]+)";/);
+	if (!match) throw new Error(`desktop patch did not apply to ${file} (CORE_BASE not found)`);
+	const outDir = path.join(web, "public", "ffmpeg-core");
+	fs.mkdirSync(outDir, { recursive: true });
+	for (const name of ["ffmpeg-core.js", "ffmpeg-core.wasm"]) {
+		const res = await fetch(`${match[1]}/${name}`);
+		if (!res.ok) throw new Error(`couldn't download ${name}: HTTP ${res.status}`);
+		fs.writeFileSync(path.join(outDir, name), Buffer.from(await res.arrayBuffer()));
+	}
+	edit(web, file, (s) => s.replace(match[0], 'const CORE_BASE = "/ffmpeg-core";'));
+	console.log("  bundled the ffmpeg.wasm core");
 }
 
 function walk(dir, base = dir, files = {}) {
@@ -231,7 +270,7 @@ async function buildApp(id, sourceOverride) {
 	let outDir;
 
 	if (cfg.kind === "next") {
-		patchNextApp(web);
+		patchNextApp(web, cfg);
 		await cfg.patch(web);
 		run(BUN[0], [...BUN.slice(1), "install"], { cwd: src, env });
 		run(BUN[0], [...BUN.slice(1), "x", "next", "build"], { cwd: web, env });

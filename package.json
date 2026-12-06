@@ -1,0 +1,12 @@
+{
+  "name": "neokit-packs",
+  "private": true,
+  "description": "Builds the installable app packs (scripts/build-packs.mjs). The hub itself is Rust: see Cargo.toml.",
+  "type": "module",
+  "scripts": {
+    "packs": "node scripts/build-packs.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3"
+  }
+}

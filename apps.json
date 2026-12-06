@@ -1,0 +1,167 @@
+{
+  "$comment": "NeoKit app registry. Every app the hub can install is described here. Add an entry (and a single-colour logo in assets/logos/<id>.svg) to add an app; the hub, the runtime and the system menu entries all read from this file.",
+  "packsManifest": "https://github.com/arc360alt/NeoKit-Hub/releases/download/packs/manifest.json",
+  "apps": [
+    {
+      "id": "neocut",
+      "name": "NeoCut",
+      "kind": "Video editor",
+      "tagline": "The privacy-first video editor that feels simple to use.",
+      "description": "Multi-track timeline, keyframes, effects, transitions and on-device captions. Your footage never leaves your {device}.",
+      "logo": "logos/neocut.svg",
+      "badge": "blue",
+      "desktopCategories": "AudioVideo;Video;AudioVideoEditing;",
+      "repo": "https://github.com/arc360alt/NeoCut",
+      "origin": "https://cut.neokit.org",
+      "startPath": "/projects",
+      "homePaths": [
+        "/"
+      ],
+      "webOnlyPaths": [
+        "/blog",
+        "/changelog",
+        "/roadmap",
+        "/contributors",
+        "/sponsors",
+        "/brand",
+        "/privacy",
+        "/terms"
+      ],
+      "background": "#0d0d0d",
+      "window": {
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1100,
+        "minHeight": 680
+      },
+      "offlineFallbacks": [
+        {
+          "prefix": "/editor/",
+          "placeholder": "_"
+        }
+      ],
+      "shortcuts": [
+        {
+          "id": "h264",
+          "name": "Convert H.265 video",
+          "path": "/h264",
+          "app": "neotool"
+        }
+      ]
+    },
+    {
+      "id": "neoimage",
+      "name": "NeoImage",
+      "kind": "Photo editor",
+      "tagline": "Canva's ease of use with Photoshop-style layers.",
+      "description": "Edit photos and design graphics with layers, filters, text, vector tools and on-device AI background removal.",
+      "logo": "logos/neoimage.svg",
+      "badge": "blue",
+      "desktopCategories": "Graphics;2DGraphics;RasterGraphics;",
+      "repo": "https://github.com/arc360alt/NeoImage",
+      "origin": "https://image.neokit.org",
+      "startPath": "/projects",
+      "homePaths": [
+        "/"
+      ],
+      "webOnlyPaths": [
+        "/blog",
+        "/changelog",
+        "/roadmap",
+        "/contributors",
+        "/sponsors",
+        "/brand",
+        "/privacy",
+        "/terms"
+      ],
+      "background": "#0d0d0d",
+      "window": {
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1100,
+        "minHeight": 680
+      },
+      "offlineFallbacks": [
+        {
+          "prefix": "/editor/",
+          "placeholder": "_"
+        }
+      ]
+    },
+    {
+      "id": "scatter",
+      "name": "Scatter",
+      "kind": "Organisation",
+      "tagline": "A freeform corkboard for everything you're juggling.",
+      "description": "Scatter notes, todo lists and kanban boards on one canvas, with a local AI assistant that helps you plan.",
+      "logo": "logos/scatter.svg",
+      "badge": "amber",
+      "desktopCategories": "Office;ProjectManagement;",
+      "repo": "https://github.com/arc360alt/scatter",
+      "origin": "https://scatter.neokit.org",
+      "startPath": "/",
+      "homePaths": [],
+      "webOnlyPaths": [],
+      "background": "#0d0d0d",
+      "window": {
+        "width": 1360,
+        "height": 860,
+        "minWidth": 900,
+        "minHeight": 600
+      },
+      "offlineFallbacks": []
+    },
+    {
+      "id": "neotool",
+      "name": "NeoTool",
+      "kind": "Creative tools",
+      "tagline": "A screen recorder, palette maker, file converter and font editor in one app.",
+      "description": "Record your screen and webcam, build colour palettes, convert video, audio and images, and edit fonts. Everything is processed on your {device}.",
+      "logo": "logos/neotool.svg",
+      "badge": "amber",
+      "desktopCategories": "Graphics;AudioVideo;Utility;",
+      "repo": "https://github.com/arc360alt/NeoTool",
+      "origin": "https://tools.neokit.org",
+      "startPath": "/",
+      "homePaths": [],
+      "webOnlyPaths": [
+        "/privacy"
+      ],
+      "background": "#0d0d0d",
+      "window": {
+        "width": 1280,
+        "height": 840,
+        "minWidth": 900,
+        "minHeight": 600
+      },
+      "offlineFallbacks": [],
+      "shortcuts": [
+        {
+          "id": "record",
+          "name": "Screen Recorder",
+          "path": "/record"
+        },
+        {
+          "id": "palette",
+          "name": "Palette",
+          "path": "/palette"
+        },
+        {
+          "id": "convert",
+          "name": "Converter",
+          "path": "/convert"
+        },
+        {
+          "id": "h264",
+          "name": "H.265 → H.264",
+          "path": "/h264"
+        },
+        {
+          "id": "font",
+          "name": "Font Editor",
+          "path": "/font"
+        }
+      ]
+    }
+  ]
+}

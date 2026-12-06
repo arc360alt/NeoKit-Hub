@@ -1,0 +1,16 @@
+[package]
+name = "neokit-hub"
+description = "NeoKit Hub: installs and opens the NeoKit apps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "neokit"
+path = "src/main.rs"
+
+[dependencies]
+neokit-core = { workspace = true, features = ["net"] }
+anyhow.workspace = true
+gpui = "0.2.2"
+futures = "0.3"

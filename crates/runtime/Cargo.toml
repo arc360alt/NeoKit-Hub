@@ -1,0 +1,22 @@
+[package]
+name = "neokit-runtime"
+description = "Runs an installed NeoKit app in its own window, on a bundled Electron (Chromium with H.264/AAC)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "neokit-runtime"
+path = "src/main.rs"
+
+[dependencies]
+neokit-core.workspace = true
+serde_json.workspace = true
+tiny_http = "0.12"
+
+# build.rs downloads the pinned Electron release, checks it and unpacks it
+# next to the binaries; no npm involved.
+[build-dependencies]
+ureq = "3"
+sha2 = "0.10"
+zip = { version = "2", default-features = false, features = ["deflate"] }

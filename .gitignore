@@ -1,7 +1,10 @@
-node_modules
-dist
-src-tauri/target
-src-tauri/gen
+# Rust
+target/
+# Packs build (scripts/build-packs.mjs)
+node_modules/
+.packs-build/
+packs-dist/
+# Old Tauri app
+old-tauri/dist/
+old-tauri/src-tauri/gen/
 .DS_Store
-.packs-build
-packs-dist
