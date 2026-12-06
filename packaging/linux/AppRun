@@ -1,0 +1,4 @@
+#!/bin/sh
+# AppImage entry point: runs NeoKit Hub from the mounted image.
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "$HERE/usr/bin/neokit" "$@"

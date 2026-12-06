@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=NeoKit Hub
+GenericName=App launcher
+Comment=Install and open the NeoKit apps
+Exec=neokit
+Icon=neokit-hub
+Terminal=false
+Categories=Utility;
+StartupWMClass=neokit-hub

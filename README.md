@@ -38,6 +38,16 @@ Electron needs the libraries any Chromium-based browser needs (NSS, GTK 3, ALSA,
 Chromium's renderer sandbox needs unprivileged user namespaces (or a setuid-root `chrome-sandbox`, which only a system package can install). On systems that block them, such as Ubuntu 24.04+, the runtime starts Electron with `--no-sandbox` instead of failing. The windows only run NeoKit's own app code.
 
 
+## Releases
+
+To release a version, put the version in the commit message on `main`, e.g. `git commit -m "v1.2.0: NeoTool shortcuts"`. The **Release** workflow (`.github/workflows/release.yml`) then:
+
+- builds a Windows x64 installer, a macOS arm64 DMG and a Linux x86_64 AppImage;
+- stamps the version into the app;
+- publishes a GitHub release tagged `v1.2.0`.
+
+A version with a suffix, like `v1.2.0-beta.1`, becomes a pre-release. Commits without a version build nothing. You can also run the workflow by hand from the Actions tab. The packaging files are in `packaging/`.
+
 ## App packs
 
 Installing an app downloads a **pack**: a static build of the app, listed in a manifest (`manifest.json`). The official list is published by the **Offline packs** workflow (`.github/workflows/packs.yml`) to this repo's `packs` release. The workflow runs nightly and deletes packs older than 4 days that the list no longer uses.

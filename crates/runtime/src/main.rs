@@ -13,6 +13,9 @@
 //! Each app keeps its projects in its own profile folder. Starting an app
 //! that is already running opens another window of it (Electron hands over).
 
+// No console window on Windows (the hub starts this program).
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use neokit_core::{paths, serve, AppEntry, Registry};
 use std::{
     collections::hash_map::RandomState,
@@ -120,16 +123,22 @@ fn main() -> ExitCode {
     }
 }
 
-/// `electron/electron` next to this executable, or NEOKIT_ELECTRON.
+/// `electron/electron` next to this executable, or NEOKIT_ELECTRON. In the
+/// macOS app bundle, Electron.app sits in `Contents/Frameworks` instead.
 fn electron_path() -> PathBuf {
     if let Some(p) = std::env::var_os("NEOKIT_ELECTRON") {
         return p.into();
     }
-    let dir = std::env::current_exe()
+    let exe_dir = std::env::current_exe()
         .ok()
-        .and_then(|p| p.parent().map(|d| d.join("electron")))
-        .unwrap_or_else(|| PathBuf::from("electron"));
+        .and_then(|p| p.parent().map(PathBuf::from))
+        .unwrap_or_default();
+    let dir = exe_dir.join("electron");
     if cfg!(target_os = "macos") {
+        let bundled = exe_dir.join("../Frameworks/Electron.app/Contents/MacOS/Electron");
+        if bundled.is_file() {
+            return bundled;
+        }
         dir.join("Electron.app/Contents/MacOS/Electron")
     } else if cfg!(target_os = "windows") {
         dir.join("electron.exe")

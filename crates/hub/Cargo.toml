@@ -14,3 +14,8 @@ neokit-core = { workspace = true, features = ["net"] }
 anyhow.workspace = true
 gpui = "0.2.2"
 futures = "0.3"
+
+# Compile GPUI's Metal shaders when the app starts instead of at build time:
+# recent Xcode versions ship without the Metal compiler.
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui = { version = "0.2.2", features = ["runtime_shaders"] }
