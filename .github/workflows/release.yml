@@ -135,12 +135,19 @@ jobs:
       - name: Make the installer
         run: |
           choco install innosetup --no-progress -y
-          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
+          electron=$(cygpath -u "$(target/release/neokit-runtime.exe --electron-dir | tr -d '\r')")
+          if [ ! -f "$electron/electron.exe" ]; then
+            echo "::error::Electron isn't where the runtime says it is: '$electron'"
+            exit 1
+          fi
+          mkdir -p dist
+          # Git Bash would turn ISCC's /D and /O options into file paths.
+          MSYS2_ARG_CONV_EXCL='*' "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
             "/DVersion=$VERSION" \
             "/DBuildDir=$(cygpath -w "$PWD/target/release")" \
-            "/DElectronDir=$(target/release/neokit-runtime.exe --electron-dir | tr -d '\r')" \
+            "/DElectronDir=$(cygpath -w "$electron")" \
             "/O$(cygpath -w "$PWD/dist")" \
-            packaging/windows/neokit.iss
+            "$(cygpath -w "$PWD/packaging/windows/neokit.iss")"
       - uses: actions/upload-artifact@v4
         with:
           name: windows
