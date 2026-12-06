@@ -94,7 +94,8 @@ jobs:
           app=AppDir
           mkdir -p $app/usr/bin $app/usr/share/applications $app/usr/share/icons/hicolor/512x512/apps
           cp target/release/neokit target/release/neokit-runtime $app/usr/bin/
-          cp -a target/release/electron $app/usr/bin/
+          # Electron sits in Cargo's build folder; the runtime knows where.
+          cp -a "$(target/release/neokit-runtime --electron-dir)" $app/usr/bin/electron
           cp packaging/linux/AppRun $app/AppRun
           chmod +x $app/AppRun
           cp packaging/linux/neokit-hub.desktop $app/
@@ -137,6 +138,7 @@ jobs:
           "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" \
             "/DVersion=$VERSION" \
             "/DBuildDir=$(cygpath -w "$PWD/target/release")" \
+            "/DElectronDir=$(target/release/neokit-runtime.exe --electron-dir | tr -d '\r')" \
             "/O$(cygpath -w "$PWD/dist")" \
             packaging/windows/neokit.iss
       - uses: actions/upload-artifact@v4
@@ -166,8 +168,10 @@ jobs:
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources/electron"
           cp target/release/neokit target/release/neokit-runtime "$app/Contents/MacOS/"
           # ditto keeps the symlinks inside Electron's frameworks.
-          ditto target/release/electron/Electron.app "$app/Contents/Frameworks/Electron.app"
-          cp target/release/electron/LICENSE* "$app/Contents/Resources/electron/"
+          # Electron sits in Cargo's build folder; the runtime knows where.
+          electron="$(target/release/neokit-runtime --electron-dir)"
+          ditto "$electron/Electron.app" "$app/Contents/Frameworks/Electron.app"
+          cp "$electron"/LICENSE* "$app/Contents/Resources/electron/"
           sed "s/@VERSION@/$VERSION/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
           cp packaging/icons/icon.icns "$app/Contents/Resources/neokit.icns"
           # Not notarized: an ad-hoc signature, so Apple silicon runs it once

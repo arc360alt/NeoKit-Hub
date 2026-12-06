@@ -1,5 +1,5 @@
 ; Windows installer for NeoKit Hub (Inno Setup 6).
-;   iscc /DVersion=1.2.0 /DBuildDir=..\..\target\release packaging\windows\neokit.iss
+;   iscc /DVersion=1.2.0 /DBuildDir=<target\release> /DElectronDir=<neokit-runtime --electron-dir> packaging\windows\neokit.iss
 ; Installs for the current user only: no administrator prompt.
 
 #ifndef Version
@@ -7,6 +7,10 @@
 #endif
 #ifndef BuildDir
   #define BuildDir "..\..\target\release"
+#endif
+; The Electron folder to ship: `neokit-runtime --electron-dir` prints it.
+#ifndef ElectronDir
+  #define ElectronDir BuildDir + "\electron"
 #endif
 
 [Setup]
@@ -35,7 +39,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#BuildDir}\neokit.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#BuildDir}\neokit-runtime.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#BuildDir}\electron\*"; DestDir: "{app}\electron"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#ElectronDir}\*"; DestDir: "{app}\electron"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\icons\icon.ico"; DestDir: "{app}"; DestName: "neokit.ico"; Flags: ignoreversion
 
 [InstallDelete]

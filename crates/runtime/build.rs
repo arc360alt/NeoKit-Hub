@@ -1,8 +1,14 @@
-//! Puts Electron next to the built binaries: `target/<profile>/electron/`.
+//! Provides Electron for the runtime.
 //!
-//! Downloads the pinned release from GitHub once (cached in
-//! `target/electron-cache/`), checks it against Electron's published
-//! SHA-256 sums, unpacks it, and installs `electron/main.js` as its app.
+//! Downloads the pinned release from GitHub once (cached in the user's cache
+//! folder, e.g. `~/.cache/neokit/electron/`), checks it against Electron's
+//! published SHA-256 sums, unpacks it into this script's OUT_DIR, and
+//! installs `electron/main.js` as its app. The runtime gets that folder as
+//! NEOKIT_ELECTRON_DIR (`neokit-runtime --electron-dir` prints it; the
+//! release packaging copies it from there).
+//!
+//! OUT_DIR is the only place Cargo lets build scripts write to: its location
+//! inside (or outside) `target/` changes between Cargo versions.
 //! Set NEOKIT_ELECTRON_ZIP to a downloaded zip to build offline.
 
 use sha2::{Digest, Sha256};
@@ -32,22 +38,17 @@ fn main() {
     };
     let zip_name = format!("electron-v{ELECTRON_VERSION}-{platform}.zip");
 
-    // OUT_DIR is target/<profile>/build/<pkg>/out.
     let out = PathBuf::from(env::var("OUT_DIR").unwrap());
-    let profile_dir = out.ancestors().nth(3).unwrap().to_path_buf();
-    let target_dir = profile_dir.parent().unwrap().to_path_buf();
-    let dest = profile_dir.join("electron");
+    let dest = out.join("electron");
     let stamp = dest.join("neokit-electron-version");
-    // Electron lives outside Cargo's own build files, so caches (e.g. CI's
-    // rust-cache) and `rm -rf target/*/electron` can drop it while Cargo still
-    // thinks this script is up to date. Watching the stamp brings it back:
-    // Cargo reruns the script when the file is missing.
+    // Reruns the script if the unpacked Electron disappears.
     println!("cargo:rerun-if-changed={}", stamp.display());
+    println!("cargo:rustc-env=NEOKIT_ELECTRON_DIR={}", dest.display());
 
     if fs::read_to_string(&stamp).ok().as_deref() != Some(ELECTRON_VERSION) {
         let zip = match env::var_os("NEOKIT_ELECTRON_ZIP") {
             Some(path) => fs::read(&path).expect("NEOKIT_ELECTRON_ZIP: can't read file"),
-            None => cached_download(&target_dir.join("electron-cache"), &zip_name),
+            None => cached_download(&download_cache(&out), &zip_name),
         };
         let _ = fs::remove_dir_all(&dest);
         extract(&zip, &dest);
@@ -70,6 +71,24 @@ fn main() {
         ),
     )
     .unwrap();
+}
+
+/// NEOKIT_ELECTRON_CACHE, else the user's cache folder, so every build
+/// profile and checkout shares one download.
+fn download_cache(out: &Path) -> PathBuf {
+    println!("cargo:rerun-if-env-changed=NEOKIT_ELECTRON_CACHE");
+    let var = |name: &str| env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
+    let base = var("NEOKIT_ELECTRON_CACHE").or_else(|| {
+        let user_cache = if cfg!(windows) {
+            var("LOCALAPPDATA")
+        } else if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos") {
+            var("HOME").map(|h| h.join("Library/Caches"))
+        } else {
+            var("XDG_CACHE_HOME").or_else(|| var("HOME").map(|h| h.join(".cache")))
+        };
+        user_cache.map(|c| c.join("neokit").join("electron"))
+    });
+    base.unwrap_or_else(|| out.join("download"))
 }
 
 fn cached_download(cache: &Path, zip_name: &str) -> Vec<u8> {

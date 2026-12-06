@@ -4,6 +4,7 @@
 //!   neokit-runtime --app=<id> --url=<url>  open another source (while developing an app)
 //!   neokit-runtime --app=<id> --path=/x    open on one of the app's pages
 //!   neokit-runtime --app=<id> -- <flags>   pass Chromium/Electron flags through
+//!   neokit-runtime --electron-dir          print where the build put Electron (for packaging)
 //!
 //! This program checks the app is installed, serves its files (with the rules
 //! in `neokit_core::serve`) on a private loopback port, and starts the bundled
@@ -27,6 +28,11 @@ use std::{
 
 fn main() -> ExitCode {
     let all: Vec<String> = std::env::args().skip(1).collect();
+    if all.first().map(String::as_str) == Some("--electron-dir") {
+        // For packaging: the Electron folder to ship next to this program.
+        println!("{BUILT_ELECTRON_DIR}");
+        return ExitCode::SUCCESS;
+    }
     // Everything after `--` goes to Electron/Chromium as is (e.g. --remote-debugging-port=9222).
     let (args, passthrough) = match all.iter().position(|a| a == "--") {
         Some(i) => (all[..i].to_vec(), all[i + 1..].to_vec()),
@@ -123,8 +129,23 @@ fn main() -> ExitCode {
     }
 }
 
-/// `electron/electron` next to this executable, or NEOKIT_ELECTRON. In the
-/// macOS app bundle, Electron.app sits in `Contents/Frameworks` instead.
+/// Where build.rs unpacked Electron (in Cargo's build folder).
+const BUILT_ELECTRON_DIR: &str = env!("NEOKIT_ELECTRON_DIR");
+
+/// The Electron program inside an `electron/` folder.
+fn electron_in(dir: &std::path::Path) -> PathBuf {
+    if cfg!(target_os = "macos") {
+        dir.join("Electron.app/Contents/MacOS/Electron")
+    } else if cfg!(target_os = "windows") {
+        dir.join("electron.exe")
+    } else {
+        dir.join("electron")
+    }
+}
+
+/// NEOKIT_ELECTRON, else the packaged Electron next to this executable
+/// (`electron/`, or `Contents/Frameworks/Electron.app` in the macOS app
+/// bundle), else the one this build unpacked (`cargo run`).
 fn electron_path() -> PathBuf {
     if let Some(p) = std::env::var_os("NEOKIT_ELECTRON") {
         return p.into();
@@ -133,18 +154,17 @@ fn electron_path() -> PathBuf {
         .ok()
         .and_then(|p| p.parent().map(PathBuf::from))
         .unwrap_or_default();
-    let dir = exe_dir.join("electron");
-    if cfg!(target_os = "macos") {
-        let bundled = exe_dir.join("../Frameworks/Electron.app/Contents/MacOS/Electron");
-        if bundled.is_file() {
-            return bundled;
-        }
-        dir.join("Electron.app/Contents/MacOS/Electron")
-    } else if cfg!(target_os = "windows") {
-        dir.join("electron.exe")
-    } else {
-        dir.join("electron")
-    }
+    let candidates = [
+        exe_dir.join("../Frameworks/Electron.app/Contents/MacOS/Electron"),
+        electron_in(&exe_dir.join("electron")),
+        electron_in(std::path::Path::new(BUILT_ELECTRON_DIR)),
+    ];
+    let packaged = if cfg!(target_os = "macos") { &candidates[..] } else { &candidates[1..] };
+    packaged
+        .iter()
+        .find(|p| p.is_file())
+        .cloned()
+        .unwrap_or_else(|| candidates[2].clone())
 }
 
 /// Chromium's renderer sandbox on Linux needs either a setuid-root

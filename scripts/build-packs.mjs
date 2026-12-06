@@ -267,17 +267,20 @@ async function buildApp(id, sourceOverride) {
 
 	const web = path.join(src, cfg.appDir);
 	const env = { ...process.env, ...cfg.env, NEXT_TELEMETRY_DISABLED: "1", GITHUB_SHA: commit, VERCEL_GIT_COMMIT_SHA: commit };
+	// Installing must not see NODE_ENV=production: npm (and bun) then skip
+	// devDependencies, where the build tools (vite, plugins...) live.
+	const { NODE_ENV: _, ...installEnv } = env;
 	let outDir;
 
 	if (cfg.kind === "next") {
 		patchNextApp(web, cfg);
 		await cfg.patch(web);
-		run(BUN[0], [...BUN.slice(1), "install"], { cwd: src, env });
+		run(BUN[0], [...BUN.slice(1), "install"], { cwd: src, env: installEnv });
 		run(BUN[0], [...BUN.slice(1), "x", "next", "build"], { cwd: web, env });
 		outDir = path.join(web, "out");
 	} else {
 		await cfg.patch(web);
-		run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: web, env });
+		run("npm", ["ci", "--include=dev", "--no-audit", "--no-fund"], { cwd: web, env: installEnv });
 		run("npx", ["vite", "build"], { cwd: web, env });
 		outDir = path.join(web, "dist");
 	}
