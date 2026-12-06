@@ -38,6 +38,11 @@ fn main() {
     let target_dir = profile_dir.parent().unwrap().to_path_buf();
     let dest = profile_dir.join("electron");
     let stamp = dest.join("neokit-electron-version");
+    // Electron lives outside Cargo's own build files, so caches (e.g. CI's
+    // rust-cache) and `rm -rf target/*/electron` can drop it while Cargo still
+    // thinks this script is up to date. Watching the stamp brings it back:
+    // Cargo reruns the script when the file is missing.
+    println!("cargo:rerun-if-changed={}", stamp.display());
 
     if fs::read_to_string(&stamp).ok().as_deref() != Some(ELECTRON_VERSION) {
         let zip = match env::var_os("NEOKIT_ELECTRON_ZIP") {
