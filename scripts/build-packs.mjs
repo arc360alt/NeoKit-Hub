@@ -116,14 +116,8 @@ const APPS = {
 		env: { NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "https://image.neokit.org" },
 		patch() {},
 	},
-	scatter: {
-		repo: "https://github.com/arc360alt/scatter.git",
-		kind: "vite",
-		appDir: ".",
-		env: { NODE_ENV: "production" },
-		// Bundle the Google Fonts so the board looks the same offline.
-		patch: (dir) => selfHostGoogleFonts(dir, "index.html", "public"),
-	},
+	// Scatter isn't built here: NeoKit Hub installs its native (Rust) app
+	// from the latest GitHub release of arc360alt/Scatter-rs instead.
 	neotool: {
 		repo: "https://github.com/arc360alt/NeoTool.git",
 		kind: "next",
@@ -335,6 +329,10 @@ const manifestPath = path.join(OUT, "manifest.json");
 const manifest = fs.existsSync(manifestPath)
 	? JSON.parse(fs.readFileSync(manifestPath, "utf8"))
 	: { schema: 1, packs: {} };
+
+// Drop apps that are no longer built here (Scatter went native), so their
+// old zips stop being kept and the release cleanup removes them.
+for (const id of Object.keys(manifest.packs)) if (!APPS[id]) delete manifest.packs[id];
 
 for (const id of targets) {
 	const pack = await buildApp(id, sources[id]);

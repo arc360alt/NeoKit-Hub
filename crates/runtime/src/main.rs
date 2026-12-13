@@ -61,6 +61,10 @@ fn main() -> ExitCode {
     let (origin, start_url, server) = match &dev_url {
         Some(url) => (origin_of(url).to_string(), url.clone(), None),
         None => {
+            if entry.native.is_some() {
+                eprintln!("neokit-runtime: {} is a native app; start it with `neokit --open {id}`.", entry.name);
+                return ExitCode::from(2);
+            }
             if neokit_core::packs::installed(&id).is_none() {
                 eprintln!("neokit-runtime: {} isn't installed. Install it from NeoKit Hub.", entry.name);
                 return ExitCode::from(1);
@@ -104,7 +108,7 @@ fn main() -> ExitCode {
         "window": { "width": w.width, "height": w.height, "minWidth": w.min_width, "minHeight": w.min_height },
         "profileDir": profile,
         "downloadsDir": paths::downloads_dir(),
-        "wmClass": format!("neokit-{}", entry.id),
+        "wmClass": entry.wm_class(),
         "serverUrl": server.as_ref().map(|s| s.url.clone()),
         "token": server.as_ref().map(|s| s.token.clone()),
     });

@@ -45,6 +45,37 @@ pub struct AppEntry {
     /// on the hub card and as actions of the app's menu entry.
     #[serde(default)]
     pub shortcuts: Vec<Shortcut>,
+    /// A native program (Scatter) instead of a web app: installed from the
+    /// latest GitHub release of `native.repo` and started directly, not in
+    /// the NeoKit runtime. The web fields above are then unused.
+    #[serde(default)]
+    pub native: Option<Native>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Native {
+    /// `owner/name` of the GitHub repository whose latest release is installed.
+    pub repo: String,
+    /// The program's window class on Linux (StartupWMClass of its menu entry).
+    #[serde(default)]
+    pub wm_class: String,
+    /// Per system (`<os>-<arch>` as Rust names them, e.g. `linux-x86_64`,
+    /// `macos-aarch64`, `windows-x86_64`): the release file and the program in it.
+    pub platforms: std::collections::BTreeMap<String, NativeBuild>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct NativeBuild {
+    /// The release asset's file name: a `.zip` or `.tar.gz`.
+    pub asset: String,
+    /// The program to run, relative to the unpacked asset.
+    pub exe: String,
+}
+
+/// This computer's key in [`Native::platforms`].
+pub fn platform_key() -> String {
+    format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -110,6 +141,25 @@ pub fn device_name() -> &'static str {
 }
 
 impl AppEntry {
+    /// This system's build of a native app; `None` for web apps, and for
+    /// native apps with no build for this system.
+    pub fn native_build(&self) -> Option<&NativeBuild> {
+        self.native.as_ref()?.platforms.get(&platform_key())
+    }
+
+    /// Whether this app can be installed on this system.
+    pub fn supported_here(&self) -> bool {
+        self.native.is_none() || self.native_build().is_some()
+    }
+
+    /// The window class its windows have on Linux.
+    pub fn wm_class(&self) -> String {
+        match &self.native {
+            Some(n) if !n.wm_class.is_empty() => n.wm_class.clone(),
+            _ => format!("neokit-{}", self.id),
+        }
+    }
+
     pub fn description(&self) -> String {
         self.description.replace("{device}", device_name())
     }

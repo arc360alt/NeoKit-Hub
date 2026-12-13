@@ -1,6 +1,6 @@
 # NeoKit Hub
 
-A native launcher for the NeoKit creative suite: **NeoCut** (video), **NeoImage** (photos), **Scatter** (boards) and **NeoTool** (screen recorder, palette maker, file converter and font editor). Install an app once, and it runs on this computer with no internet connection. It also appears in your system's app menu like any other program.
+A native launcher for the NeoKit creative suite: **NeoCut** (video), **NeoImage** (photos), **Scatter** (boards, a native app) and **NeoTool** (screen recorder, palette maker, file converter and font editor). Install an app once, and it runs on this computer with no internet connection. It also appears in your system's app menu like any other program.
 
 - **Native hub.** The launcher is written in Rust with [GPUI](https://www.gpui.rs), Zed's GPU-accelerated UI framework. It starts fast and needs no web engine.
 - **Real apps.** Each installed app runs in its own window and process (`neokit-runtime`) on a built-in Chromium engine ([Electron](https://www.electronjs.org), including the H.264 and AAC codecs that camera and screen recordings use). Apps behave the same on every system and don't depend on WebKitGTK or other system web engines.
@@ -61,6 +61,22 @@ node scripts/build-packs.mjs          # all apps → packs-dist/
 
 Then point the hub at your list. Set `"packsManifestUrl"` in the settings file (`~/.config/neokit/settings.json` on Linux) to the full path of `packs-dist/manifest.json`, or run the hub with `NEOKIT_PACKS_MANIFEST=/path/to/packs-dist/manifest.json`.
 
+## Native apps (Scatter)
+
+Scatter is a native Rust program ([Scatter-rs](https://github.com/arc360alt/Scatter-rs)), not a pack. Its `apps.json` entry has a `native` section: the repository, plus the release file and the program inside it for each system. Scatter has builds for Linux x86_64, Windows x64 and macOS arm64. The hub:
+
+1. Gets the repository's latest GitHub release.
+2. Downloads this system's file (`.tar.gz` or `.zip`) and checks it against the SHA-256 digest GitHub publishes.
+3. Unpacks it to `apps/scatter/` and starts the program directly, without the NeoKit runtime.
+
+A new release shows up as an update, like a new pack. Scatter keeps its boards in its own data folder (`~/.local/share/scatter` on Linux), so removing it from the hub never touches them.
+
+To try a real install:
+
+```sh
+cargo test -p neokit-core --features net --test native -- --ignored
+```
+
 ## Where things live (Linux)
 
 | What | Where |
@@ -78,12 +94,12 @@ Beyond running the website's code, the runtime adds what a desktop app needs:
 
 - **Shortcuts into an app.** An app's `shortcuts` in `apps.json` (NeoTool's four tools) appear as buttons on its hub card and as right-click actions on its launcher entry (`neokit --open neotool --path /record`).
 - **Screen recording.** `getDisplayMedia` gets a native "choose what to share" window with screen and window thumbnails. On Wayland, the desktop portal's own picker is used.
-- **Offline everything.** Packs bundle what the websites load from CDNs (Scatter's fonts, NeoTool's ffmpeg.wasm core).
+- **Offline everything.** Packs bundle what the websites load from CDNs (such as NeoTool's ffmpeg.wasm core).
 
 ## Adding an app
 
 1. Add an entry to `apps.json`, and its single-colour SVG logo to `assets/logos/<id>.svg` (also list it in `crates/hub/src/assets.rs`).
-2. Teach `scripts/build-packs.mjs` how to build it.
+2. Teach `scripts/build-packs.mjs` how to build it. For a native program, give it a `native` section instead (see Scatter's).
 3. Rebuild. The app appears in the hub.
 
 ## Platform status

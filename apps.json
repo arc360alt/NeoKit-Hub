@@ -93,11 +93,29 @@
       "name": "Scatter",
       "kind": "Organisation",
       "tagline": "A freeform corkboard for everything you're juggling.",
-      "description": "Scatter notes, todo lists and kanban boards on one canvas, with a local AI assistant that helps you plan.",
+      "description": "Notes, todo lists, kanban boards, timers and drawings on one infinite canvas. A native app for your {device}, with a local AI assistant that helps you plan.",
       "logo": "logos/scatter.svg",
       "badge": "amber",
       "desktopCategories": "Office;ProjectManagement;",
-      "repo": "https://github.com/arc360alt/scatter",
+      "repo": "https://github.com/arc360alt/Scatter-rs",
+      "native": {
+        "repo": "arc360alt/Scatter-rs",
+        "wmClass": "scatter",
+        "platforms": {
+          "linux-x86_64": {
+            "asset": "scatter-linux-x86_64.tar.gz",
+            "exe": "scatter/scatter"
+          },
+          "macos-aarch64": {
+            "asset": "scatter-macos-arm64.zip",
+            "exe": "Scatter.app/Contents/MacOS/scatter"
+          },
+          "windows-x86_64": {
+            "asset": "scatter-windows-x86_64.zip",
+            "exe": "scatter/scatter.exe"
+          }
+        }
+      },
       "origin": "https://scatter.neokit.org",
       "startPath": "/",
       "homePaths": [],

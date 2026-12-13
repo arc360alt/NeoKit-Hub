@@ -132,7 +132,7 @@ mod platform {
              Icon={icon}\n\
              Terminal=false\n\
              Categories={categories}\n\
-             StartupWMClass=neokit-{id}\n\
+             StartupWMClass={wm_class}\n\
              X-NeoKit-App={id}\n\
              {action_line}{actions}",
             name = one_line(&entry.name),
@@ -145,6 +145,7 @@ mod platform {
                 &entry.desktop_categories
             },
             id = entry.id,
+            wm_class = entry.wm_class(),
             action_line = if action_ids.is_empty() { String::new() } else { format!("Actions={action_ids}\n") },
         )
     }
@@ -164,6 +165,9 @@ mod platform {
             assert!(file.contains("Actions=record;palette;convert;h264;font;\n"), "{file}");
             assert!(file.contains("[Desktop Action record]\nName=Screen Recorder\nExec=\"/opt/neo kit/neokit\" --open neotool --path /record\n"), "{file}");
             assert!(file.contains("StartupWMClass=neokit-neotool\n"));
+            let scatter = super::desktop_file(registry.app("scatter").unwrap(), "/usr/bin/neokit", "/i.svg");
+            assert!(scatter.contains("StartupWMClass=scatter\n"), "{scatter}");
+            assert!(scatter.contains("Exec=/usr/bin/neokit --open scatter\n"), "{scatter}");
             let cut = super::desktop_file(registry.app("neocut").unwrap(), "/usr/bin/neokit", "/i.svg");
             assert!(cut.contains("Actions=h264;\n"), "{cut}");
             assert!(cut.contains("Exec=/usr/bin/neokit --open neotool --path /h264\n"), "{cut}");

@@ -3,6 +3,10 @@
 use neokit_core::{packs, paths, Registry};
 use std::process::{Child, Command};
 
+fn packs_dir(id: &str) -> std::path::PathBuf {
+    paths::app_dir(id)
+}
+
 pub fn runtime_path() -> std::path::PathBuf {
     std::env::var_os("NEOKIT_RUNTIME")
         .map(Into::into)
@@ -18,6 +22,21 @@ pub fn start(id: &str, path: Option<&str>) -> Result<Child, String> {
         .ok_or_else(|| format!("there is no app called \"{id}\""))?;
     if packs::installed(id).is_none() {
         return Err(format!("{} isn't installed. Install it from NeoKit Hub.", entry.name));
+    }
+    if let Some(build) = entry.native_build() {
+        // A native app (Scatter): run its own program.
+        let exe = packs_dir(id).join(&build.exe);
+        if !exe.is_file() {
+            return Err(format!(
+                "{} is damaged ({} is missing). Remove it and install it again.",
+                entry.name, build.exe
+            ));
+        }
+        let mut cmd = Command::new(&exe);
+        if let Some(dir) = exe.parent() {
+            cmd.current_dir(dir);
+        }
+        return cmd.spawn().map_err(|e| format!("couldn't start {}: {e}", entry.name));
     }
     let runtime = runtime_path();
     if !runtime.is_file() {

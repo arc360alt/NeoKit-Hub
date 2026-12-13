@@ -14,6 +14,7 @@ use neokit_core::{
     desktop, format_bytes,
     packs::{self, InstalledPack, Phase, Progress, RemotePack},
     paths,
+    registry,
     settings::{Settings, Theme},
     AppEntry, Registry,
 };
@@ -132,30 +133,30 @@ impl Hub {
         self.checking = true;
         cx.notify();
         let url = self.settings.manifest_url(&self.registry);
+        let apps = self.registry.apps.clone();
         cx.spawn(async move |this, cx| {
-            let result = cx
+            // Web apps come from the pack list, native ones from their GitHub releases.
+            let (list, error) = cx
                 .background_executor()
-                .spawn(async move { packs::fetch_manifest(&url) })
+                .spawn(async move { packs::fetch_available(&url, &apps) })
                 .await;
             this.update(cx, |this, cx| {
                 this.checking = false;
-                match result {
-                    Ok(list) => {
-                        this.available = list;
-                        this.list_error = None;
-                        if auto && this.settings.auto_update {
-                            let updates: Vec<String> = this
-                                .installed
-                                .keys()
-                                .filter(|id| this.update_available(id) && !this.is_running(id))
-                                .cloned()
-                                .collect();
-                            for id in updates {
-                                this.install(id, cx);
-                            }
-                        }
+                this.list_error = error;
+                // Keep what an earlier check found for anything this one couldn't reach.
+                for (id, pack) in list {
+                    this.available.insert(id, pack);
+                }
+                if auto && this.settings.auto_update {
+                    let updates: Vec<String> = this
+                        .installed
+                        .keys()
+                        .filter(|id| this.update_available(id) && !this.is_running(id))
+                        .cloned()
+                        .collect();
+                    for id in updates {
+                        this.install(id, cx);
                     }
-                    Err(e) => this.list_error = Some(e.to_string()),
                 }
                 cx.notify();
             })
@@ -640,6 +641,7 @@ impl Hub {
         let status = match (installed, available) {
             (Some(i), _) => format!("Installed · {} · version {}", format_bytes(i.size), i.info.version),
             (None, Some(p)) => format!("{} download", format_bytes(p.size)),
+            (None, _) if !entry.supported_here() => format!("Not available for {} yet", registry::device_name()),
             (None, None) if self.checking => "Checking for downloads…".into(),
             (None, None) => "Not available to install yet".into(),
         };
